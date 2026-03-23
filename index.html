@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartPark — Bãi Đỗ Xe Thông Minh</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:     #f8f9fc;
+  --white:  #ffffff;
+  --ink:    #0f1923;
+  --ink2:   #2d3a4a;
+  --muted:  #7a8a9a;
+  --dim:    #b0bcc8;
+  --blue:   #1a6cff;
+  --blue2:  #0052cc;
+  --teal:   #00b4d8;
+  --green:  #06d6a0;
+  --amber:  #ff9f1c;
+  --red:    #ff4757;
+  --line:   rgba(0,0,0,0.07);
+  --font:   'Be Vietnam Pro', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+@keyframes scan {
+  0%   { transform: translateY(0); opacity: .7; }
+  100% { transform: translateY(200px); opacity: 0; }
+}
+@keyframes blink {
+  0%,100% { opacity: 1; }
+  50%      { opacity: .3; }
+}
+@keyframes pulse-ring {
+  0%   { transform: scale(.9); opacity: .7; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(248,249,252,0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  padding: 0 24px;
+}
+
+.nav-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 62px;
+}
+
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font);
+  font-size: 18px; font-weight: 800;
+  color: var(--ink); letter-spacing: -0.3px;
+  text-decoration: none;
+}
+.nav-logo span { color: var(--blue); }
+
+.nav-logo-img {
+  height: 38px; width: auto;
+  object-fit: contain;
+}
+
+.nav-links {
+  display: flex; align-items: center; gap: 28px;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 13px; font-weight: 500;
+  color: var(--muted); text-decoration: none;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--ink); }
+
+@media(max-width:680px) { .nav-links { display: none; } }
+
+.nav-btn {
+  background: var(--blue); color: #fff;
+  font-size: 13px; font-weight: 600;
+  padding: 8px 20px; border-radius: 8px;
+  text-decoration: none; transition: all .2s;
+}
+.nav-btn:hover { background: var(--blue2); transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 100px 24px 60px;
+  position: relative; overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(26,108,255,0.055) 1.5px, transparent 1.5px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+.hero::after {
+  content: '';
+  position: absolute; top: -100px; right: -100px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(26,108,255,0.09) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.hero-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 60px; align-items: center;
+  position: relative; z-index: 1;
+}
+
+@media(max-width:768px) {
+  .hero-inner { grid-template-columns: 1fr; text-align: center; }
+  .hero-vis { display: none; }
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(26,108,255,0.08);
+  border: 1px solid rgba(26,108,255,0.2);
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  color: var(--blue); margin-bottom: 22px;
+  animation: fadeUp .5s ease forwards;
+}
+
+.badge-dot {
+  width: 7px; height: 7px;
+  background: var(--blue); border-radius: 50%;
+  animation: blink 2s infinite;
+}
+
+.hero h1 {
+  font-family: var(--font);
+  font-size: clamp(32px, 4.5vw, 54px);
+  font-weight: 800; line-height: 1.15;
+  letter-spacing: -0.5px; color: var(--ink);
+  margin-bottom: 20px;
+  animation: fadeUp .6s .1s ease both;
+}
+
+.hero h1 .accent { color: var(--blue); }
+
+.hero p {
+  font-size: 15px; color: var(--muted);
+  max-width: 440px; line-height: 1.8;
+  margin-bottom: 36px; font-weight: 400;
+  animation: fadeUp .6s .2s ease both;
+}
+
+.hero-cta {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  animation: fadeUp .6s .3s ease both;
+}
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--blue); color: #fff;
+  font-size: 14px; font-weight: 600;
+  padding: 13px 26px; border-radius: 10px;
+  text-decoration: none; transition: all .2s;
+  box-shadow: 0 4px 14px rgba(26,108,255,0.28);
+  font-family: var(--font);
+}
+.btn-primary:hover { background: var(--blue2); transform: translateY(-2px); }
+
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--white); color: var(--ink2);
+  font-size: 14px; font-weight: 500;
+  padding: 13px 22px; border-radius: 10px;
+  text-decoration: none; border: 1px solid var(--line);
+  transition: all .2s; font-family: var(--font);
+}
+.btn-secondary:hover { border-color: rgba(26,108,255,0.3); color: var(--blue); }
+
+/* ── HERO CARD ── */
+.hero-vis {
+  display: flex; justify-content: center; align-items: center;
+  animation: fadeIn .8s .2s ease both;
+}
+
+.parking-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px; padding: 24px; width: 340px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+  animation: float 4s ease-in-out infinite;
+  position: relative; overflow: hidden;
+}
+
+.parking-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--teal));
+}
+
+.scan-line {
+  position: absolute; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(26,108,255,0.4), transparent);
+  top: 0; animation: scan 2.5s linear infinite;
+}
+
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.card-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+
+.card-live {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; color: #248a3d;
+  background: rgba(6,214,160,0.1); padding: 3px 10px; border-radius: 20px;
+}
+
+.slot-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px; margin-bottom: 18px;
+}
+
+.slot {
+  aspect-ratio: 1; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+}
+.slot.free  { background: rgba(6,214,160,0.1);  color: #248a3d; border: 1px solid rgba(6,214,160,0.25); }
+.slot.taken { background: rgba(26,108,255,0.08); color: var(--blue); border: 1px solid rgba(26,108,255,0.2); font-size: 16px; }
+.slot.warn  { background: rgba(255,159,28,0.1);  color: #c17400; border: 1px solid rgba(255,159,28,0.25); }
+
+.card-stats {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px; padding-top: 14px; border-top: 1px solid var(--line);
+}
+
+.cs { text-align: center; }
+.cs-num { font-family: var(--font); font-size: 20px; font-weight: 800; display: block; }
+.cs-lbl { font-size: 10px; color: var(--muted); font-weight: 500; }
+
+/* ── SECTION COMMON ── */
+section { padding: 80px 24px; }
+.section-inner { max-width: 1100px; margin: 0 auto; }
+
+.section-label {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--blue); margin-bottom: 12px;
+}
+
+.section-title {
+  font-family: var(--font);
+  font-size: clamp(24px, 3.5vw, 36px);
+  font-weight: 800; letter-spacing: -0.3px;
+  color: var(--ink); margin-bottom: 14px; line-height: 1.25;
+}
+
+.section-desc {
+  font-size: 15px; color: var(--muted);
+  max-width: 520px; line-height: 1.8; margin-bottom: 48px;
+}
+
+/* ── FEATURES ── */
+#features { background: var(--white); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.feat-card {
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: 16px; padding: 26px;
+  transition: all .25s;
+}
+.feat-card:hover {
+  background: var(--white); border-color: rgba(26,108,255,0.2);
+  box-shadow: 0 8px 30px rgba(26,108,255,0.07);
+  transform: translateY(-3px);
+}
+
+.feat-icon {
+  width: 46px; height: 46px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 16px;
+}
+.feat-icon.blue   { background: rgba(26,108,255,0.1); }
+.feat-icon.teal   { background: rgba(0,180,216,0.1); }
+.feat-icon.green  { background: rgba(6,214,160,0.1); }
+.feat-icon.amber  { background: rgba(255,159,28,0.1); }
+.feat-icon.red    { background: rgba(255,71,87,0.1); }
+.feat-icon.purple { background: rgba(120,80,255,0.1); }
+
+.feat-title {
+  font-family: var(--font);
+  font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 8px;
+}
+
+.feat-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+/* ── HOW IT WORKS ── */
+#how { background: var(--bg); }
+
+.steps {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0; position: relative;
+}
+
+.steps::before {
+  content: ''; position: absolute; top: 27px; left: 60px; right: 60px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--dim), transparent);
+}
+@media(max-width:600px){ .steps::before { display: none; } }
+
+.step { text-align: center; padding: 0 16px; position: relative; z-index: 1; }
+
+.step-num {
+  width: 54px; height: 54px; border-radius: 50%;
+  background: var(--white); border: 2px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 18px;
+  font-family: var(--font); font-size: 18px; font-weight: 800; color: var(--blue);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.06); position: relative;
+}
+
+.step-num::after {
+  content: ''; position: absolute; inset: -4px;
+  border-radius: 50%; border: 1px solid rgba(26,108,255,0.15);
+  animation: pulse-ring 2.5s ease-out infinite;
+}
+
+.step-title { font-family: var(--font); font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.step-desc  { font-size: 12px; color: var(--muted); line-height: 1.65; }
+
+/* ── TECH ── */
+#tech { background: var(--white); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+.tech-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+}
+
+.tech-item {
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: 12px; padding: 18px 16px; text-align: center;
+  transition: all .2s;
+}
+.tech-item:hover { border-color: rgba(26,108,255,0.25); background: var(--white); }
+
+.tech-icon { font-size: 26px; margin-bottom: 8px; display: block; }
+.tech-name { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.tech-role { font-size: 11px; color: var(--muted); }
+
+/* ── TEAM ── */
+#team { background: var(--bg); }
+
+.team-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.team-card {
+  background: var(--white); border: 1px solid var(--line);
+  border-radius: 14px; padding: 24px 20px; text-align: center;
+  transition: all .2s;
+}
+.team-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.07); transform: translateY(-2px); }
+
+.team-avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--teal));
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px;
+  font-family: var(--font); font-size: 18px; font-weight: 800; color: #fff;
+}
+
+.team-name { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.team-id   { font-size: 11px; color: var(--muted); }
+.team-role { font-size: 11px; color: var(--blue); font-weight: 600; margin-top: 6px; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--ink); color: rgba(255,255,255,0.5);
+  padding: 44px 24px; text-align: center;
+}
+
+.footer-inner { max-width: 1100px; margin: 0 auto; }
+
+.footer-logo {
+  font-family: var(--font); font-size: 20px; font-weight: 800;
+  color: #fff; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.footer-logo span { color: var(--teal); }
+
+.footer-desc { font-size: 13px; margin-bottom: 20px; line-height: 1.7; }
+
+.footer-tags { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.tag {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.5); font-size: 11px; font-weight: 500;
+  padding: 4px 12px; border-radius: 20px;
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="#">
+      <img class="nav-logo-img" src="logo1.jpg" alt="Logo" onerror="this.style.display='none'" />
+      SMART<span>PARK</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Tính năng</a></li>
+      <li><a href="#how">Quy trình</a></li>
+      <li><a href="#tech">Công nghệ</a></li>
+      <li><a href="#team">Nhóm</a></li>
+    </ul>
+    <a href="#features" class="nav-btn">Xem chi tiết</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge"><div class="badge-dot"></div>Dự án IoT · 2025</div>
+      <h1>Bãi đỗ xe<br><span class="accent">thông minh</span><br>thế hệ mới</h1>
+      <p>Hệ thống quản lý bãi xe tự động sử dụng RFID, nhận diện biển số AI và giám sát an toàn theo thời gian thực.</p>
+      <div class="hero-cta">
+        <a href="#features" class="btn-primary">Khám phá tính năng →</a>
+        <a href="#how" class="btn-secondary">Cách hoạt động</a>
+      </div>
+    </div>
+
+    <div class="hero-vis">
+      <div class="parking-card">
+        <div class="scan-line"></div>
+        <div class="card-header">
+          <div class="card-title">🅿 Bãi xe — Tầng 1</div>
+          <div class="card-live">
+            <span style="width:6px;height:6px;background:#06d6a0;border-radius:50%;display:inline-block;animation:blink 2s infinite"></span>
+            Live
+          </div>
+        </div>
+        <div class="slot-grid">
+          <div class="slot taken">🚗</div>
+          <div class="slot taken">🚗</div>
+          <div class="slot free">A3</div>
+          <div class="slot free">A4</div>
+          <div class="slot taken">🚗</div>
+          <div class="slot free">B2</div>
+          <div class="slot warn">⏱</div>
+          <div class="slot taken">🚗</div>
+        </div>
+        <div class="card-stats">
+          <div class="cs"><span class="cs-num" style="color:var(--blue)">4</span><span class="cs-lbl">Đang đỗ</span></div>
+          <div class="cs"><span class="cs-num" style="color:#248a3d">3</span><span class="cs-lbl">Còn trống</span></div>
+          <div class="cs"><span class="cs-num" style="color:#c17400">1</span><span class="cs-lbl">Đặt trước</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-inner">
+    <div class="section-label reveal">Tính năng</div>
+    <h2 class="section-title reveal">Đầy đủ tính năng<br>cho bãi xe hiện đại</h2>
+    <p class="section-desc reveal">Tích hợp phần cứng IoT và phần mềm thông minh, hệ thống xử lý toàn bộ quy trình vào ra tự động.</p>
+    <div class="features-grid">
+      <div class="feat-card reveal">
+        <div class="feat-icon blue">📡</div>
+        <div class="feat-title">Xác thực thẻ RFID</div>
+        <div class="feat-desc">Nhận diện thẻ từ RC522 tức thì. Chỉ xe đã đăng ký mới được vào bãi, bảo mật tuyệt đối.</div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon teal">📷</div>
+        <div class="feat-title">Nhận diện biển số AI</div>
+        <div class="feat-desc">Camera ESP32-CAM chụp và gửi ảnh lên API Plate Recognizer, tự động đọc biển số xe.</div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon green">🚧</div>
+        <div class="feat-title">Cổng tự động</div>
+        <div class="feat-desc">Servo motor mở và đóng cổng chính xác. IR Sensor phát hiện xe đã đi qua và đóng lại.</div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon amber">💳</div>
+        <div class="feat-title">Tính phí tự động</div>
+        <div class="feat-desc">Hệ thống ghi nhận thời gian vào ra, tự động tính phí giữ xe và hiển thị trên màn hình LCD.</div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon red">🔥</div>
+        <div class="feat-title">Cảnh báo an toàn</div>
+        <div class="feat-desc">Cảm biến lửa và khí gas hoạt động 24/7. Phát hiện nguy hiểm thì buzzer kêu, đèn nháy ngay.</div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon purple">📊</div>
+        <div class="feat-title">Dashboard realtime</div>
+        <div class="feat-desc">Giao diện web cập nhật mỗi 2 giây. Xem số xe, lịch sử, doanh thu và log cảnh báo trực tiếp.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <div class="section-label reveal">Quy trình</div>
+    <h2 class="section-title reveal">Hoạt động như thế nào?</h2>
+    <p class="section-desc reveal">Từ lúc xe đến cổng đến khi rời bãi, mọi thứ đều diễn ra tự động.</p>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <div class="step-title">Quét thẻ RFID</div>
+        <div class="step-desc">Tài xế đưa thẻ gần đầu đọc RC522. Hệ thống xác thực trong vòng 0.5 giây.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">2</div>
+        <div class="step-title">Chụp biển số</div>
+        <div class="step-desc">ESP32-CAM chụp ảnh xe, gửi lên API nhận diện biển số tự động.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">3</div>
+        <div class="step-title">Mở cổng</div>
+        <div class="step-desc">Xác thực thành công, servo mở cổng. IR Sensor phát hiện xe qua thì đóng lại.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">4</div>
+        <div class="step-title">Lưu dữ liệu</div>
+        <div class="step-desc">Thời gian vào được lưu vào SQL Server. Dashboard cập nhật trạng thái bãi xe.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">5</div>
+        <div class="step-title">Xe ra và tính phí</div>
+        <div class="step-desc">Quét thẻ ra, đối chiếu biển số, tính phí tự động và hiển thị trên LCD.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="tech">
+  <div class="section-inner">
+    <div class="section-label reveal">Công nghệ</div>
+    <h2 class="section-title reveal">Công nghệ sử dụng</h2>
+    <p class="section-desc reveal">Kết hợp phần cứng IoT và phần mềm web để tạo ra hệ thống hoàn chỉnh.</p>
+    <div class="tech-grid">
+      <div class="tech-item reveal"><span class="tech-icon">🔧</span><div class="tech-name">Arduino Uno</div><div class="tech-role">Vi điều khiển trung tâm</div></div>
+      <div class="tech-item reveal"><span class="tech-icon">📷</span><div class="tech-name">ESP32-CAM</div><div class="tech-role">Camera + WiFi</div></div>
+      <div class="tech-item reveal"><span class="tech-icon">📡</span><div class="tech-name">RFID RC522</div><div class="tech-role">Xác thực thẻ từ</div></div>
+      <div class="tech-item reveal"><span class="tech-icon">🚧</span><div class="tech-name">Servo SG90</div><div class="tech-role">Điều khiển cổng</div></div>
+      <div class="tech-item reveal"><span class="tech-icon">☕</span><div class="tech-name">Java Servlet</div><div class="tech-role">Backend + API</div></div>
+      <div class="tech-item reveal"><span class="tech-icon">🗄️</span><div class="tech-name">SQL Server</div><div class="tech-role">Cơ sở dữ liệu</div></div>
+      <div class="tech-item reveal"><span class="tech-icon">🌐</span><div class="tech-name">JSP / Tomcat</div><div class="tech-role">Web dashboard</div></div>
+      <div class="tech-item reveal"><span class="tech-icon">🤖</span><div class="tech-name">Plate Recognizer</div><div class="tech-role">AI nhận diện biển số</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="section-inner">
+    <div class="section-label reveal">Nhóm phát triển</div>
+    <h2 class="section-title reveal">Thành viên nhóm</h2>
+    <p class="section-desc reveal">Nhóm sinh viên FPT University — Môn IOT102</p>
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="team-avatar">A</div>
+        <div class="team-name">Thành viên 1</div>
+        <div class="team-id">SE1XXXXX</div>
+        <div class="team-role">Hardware + Arduino</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-avatar" style="background:linear-gradient(135deg,#06d6a0,#0096c7)">B</div>
+        <div class="team-name">Thành viên 2</div>
+        <div class="team-id">SE1XXXXX</div>
+        <div class="team-role">ESP32-CAM + API</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-avatar" style="background:linear-gradient(135deg,#ff9f1c,#ff4757)">C</div>
+        <div class="team-name">Thành viên 3</div>
+        <div class="team-id">SE1XXXXX</div>
+        <div class="team-role">Java Servlet + DB</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-avatar" style="background:linear-gradient(135deg,#7858ff,#1a6cff)">D</div>
+        <div class="team-name">Thành viên 4</div>
+        <div class="team-id">SE1XXXXX</div>
+        <div class="team-role">Dashboard + Báo cáo</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <img src="logo.jpg" style="height:32px;object-fit:contain;filter:brightness(0) invert(1);opacity:.8" alt="" onerror="this.style.display='none'" />
+      SMART<span>PARK</span>
+    </div>
+    <div class="footer-desc">Hệ thống Bãi Đỗ Xe Thông Minh · FPT University · IOT102 · 2025</div>
+    <div class="footer-tags">
+      <span class="tag">IoT</span>
+      <span class="tag">Arduino</span>
+      <span class="tag">ESP32-CAM</span>
+      <span class="tag">Java Servlet</span>
+      <span class="tag">SQL Server</span>
+      <span class="tag">AI Plate Recognition</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
